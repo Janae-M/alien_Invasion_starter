@@ -17,3 +17,13 @@ class Explosion(Sprite):
             self.settings.explosion_frames)
         self.frame_index = 0
         self.frame_timer = 0
+
+        self.image = self.frames[0]
+        self.rect = self.image.get_rect(center=center)
+
+    @classmethod
+    def _get_frames(cls, size: int, count: int) -> list:
+        key = (size, count)
+        if key not in cls._frame_cache:
+            cls._frame_cache[key] = cls._build_frames(size, count)
+        return cls._frame_cache[key]
