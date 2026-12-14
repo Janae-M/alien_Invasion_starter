@@ -9,6 +9,7 @@ from alien_fleet import AlienFleet
 from time import sleep
 from button import Button
 from hud import HUD
+from explosion import Explosion
 
 class AlienInvasion:
     """game assets and behavior"""
@@ -21,7 +22,7 @@ class AlienInvasion:
         self.screen = pygame.display.set_mode(
             (self.settings.screen_w, self.settings.screen_h)
             )
-        pygame.display.set_caption("self.settings.name")
+        pygame.display.set_caption(self.settings.name)
 
         self.bg = pygame.image.load(self.settings.bg_file)
         self.bg = pygame.transform.scale(self.bg, 
@@ -40,9 +41,10 @@ class AlienInvasion:
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
         self.impact_sound.set_volume(0.7)
 
+        self.explosions = pygame.sprite.Group()
+
         self.ship = Ship(self, Arsenal(self))
         self.alien_fleet = AlienFleet(self)
-        self.alien_fleet.create_fleet()
 
         self.play_button = Button(self, 'Play')
         self.game_active = False
@@ -72,15 +74,15 @@ class AlienInvasion:
         if collisions:
             self.impact_sound.play()
             self.impact_sound.fadeout(500)
+            for alien in collisions:
+                self.explosions.add(Explosion(self, alien.rect.center))
             self.game_stats.update(collisions)
             self.HUD.update_scores()
 
         if self.alien_fleet.check_destroyed_status():
-            self._reset_level()
-            self.settings.increase_difficulty()
-            # update game stats level
             self.game_stats.update_level()
-            # update HUD view
+            self.settings.increase_difficulty()
+            self._reset_level()
             self.HUD.update_level()
 
     def _check_game_status(self):
@@ -100,14 +102,17 @@ class AlienInvasion:
     def restart_game(self):
         self.settings.initialize_dynamic_settings()
         self.game_stats.reset_stats()
+        self.explosions.empty()
         self.HUD.update_scores()
         self._reset_level()
+        self.HUD.update_level()
         self.ship._center_ship()
         self.game_active = True
         pygame.mouse.set_visible(False)
 
     def _update_screen(self) -> None:
         self.screen.blit(self.bg, (0,0))
+        self.explosions.draw(self.screen)
         self.ship.draw()
         self.alien_fleet.draw()
         self.HUD.draw()
