@@ -14,17 +14,19 @@ class Alien(Sprite):
         self.boundaries = fleet.game.screen.get_rect()
         self.settings = fleet.game.settings
 
-        self.image = pygame.image.load(self.settings.alien_file)
-        self.image = pygame.transform.scale(self.image, 
-            (self.settings.alien_w, self.settings.alien_h)
-            )
-        
+        self.image = self._facing_image()
+
         self.rect = self.image.get_rect()
         self.rect.x = int(x)
         self.rect.y = int(y)
 
         self.x = float(self.rect.x)
         self.y = float(self.rect.y)
+
+    def _facing_image(self) -> pygame.Surface:
+        if self.fleet.fleet_direction > 0:
+            return self.fleet.image_right
+        return self.fleet.image_left
 
     def update(self) -> None:
         temp_speed = self.settings.fleet_speed
@@ -33,9 +35,12 @@ class Alien(Sprite):
         self.rect.x = int(self.x)
         self.rect.y = int(self.y)
 
+        self.image = self._facing_image()
+
     def check_edges(self) -> bool:
-        return(self.rect.right >= self.boundaries.right 
-        or self.rect.left <= self.boundaries.left)
+        if self.fleet.fleet_direction > 0:
+            return self.rect.right >= self.boundaries.right
+        return self.rect.left <= self.boundaries.left
 
     def draw_alien(self) -> None:
         self.screen.blit(self.image, self.rect)
