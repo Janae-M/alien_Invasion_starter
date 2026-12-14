@@ -17,24 +17,27 @@ class GameStats():
 
     def init_saved_scores(self) -> None:
         self.path = self.settings.scores_file
-        if self.path.exists() and self.path.stat.__sizeof__() > 20:
-            contents = self.path.read_text()
-            scores = json.loads(contents)
-            self.hi_score = scores.get('hi_score', 0)
+        self.hi_scores = 0
+        if self.path.exists():
+            try:
+                scores = json.loads(self.path.read_text())
+                self.hi_score = scores.get('hi_score', 0)
+            except (json.JSONDecodeError, OSError) as e:
+                print(f'Could not read saved scores: {e}')
         else:
-            self.hi_score = 0
             self.save_scores()
             # save the file
 
     def save_scores(self) -> None:
         scores = {
-            'hi_scores': self.hi_score
+            'hi_score': self.hi_score
         }
         contents = json.dumps(scores, indent=4)
         try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(contents)
-        except FileNotFoundError as e:
-            print(f'File Not Found: {e}')
+        except OSError as e:
+            print(f'Could not save scores: {e}')
 
     def reset_stats(self) -> None:
         self.ships_left = self.settings.starting_ship_count
@@ -55,8 +58,8 @@ class GameStats():
         # print(f'Max: {self.max_score}')
 
     def _update_hi_score(self) -> None:
-            if self.score > self.hi_score:
-                self.hi_score = self.score
+        if self.score > self.hi_score:
+            self.hi_score = self.score
         # print(f'Hi: {self.hi_score}')
 
     def _update_score(self, collisions) -> None:
