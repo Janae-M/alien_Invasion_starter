@@ -46,14 +46,28 @@ class Settings:
         self.font_stack_display = ['Trebuchet MS', 'Verdana', 'Arial', 'Helvetica', 'DejaVu Sans', 'Liberation Sans']
         self.font_stack_mono = ['Courier New', 'Lucida Console', 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono']
 
-        self.button_w = 200
-        self.button_h = 50
-        self.button_color = (0, 135, 50)
-
         self.text_color = (255, 255, 255)
-        self.button_font_size = 48
-        self.HUD_font_size = 20
-        self.font_file = Path.cwd() / 'Assets' / 'fonts' / 'Silkscreen' / 'Silkscreen-Bold.ttf'
+        self.accent_color = (0, 230, 255)
+        self.hi_score_color = (255, 210, 60)
+        self.danger_color = (255, 80, 80)
+        self.label_color = (140, 160, 190)
+        self.panel_color = (8, 12, 30, 200)
+        self.overlay_color = (0, 0, 10, 170)
+
+        self.button_w = 240
+        self.button_h = 60
+        self.button_y_offset = 60
+        self.button_color = (0, 135, 50)
+        self.button_hover_color = (30, 185, 90)
+        self.button_border_color = (170, 255, 200)
+        self.button_font_size = 30
+
+        self.hud_bar_h = 80
+        self.hud_label_size = 14
+        self.hud_value_size = 24
+        self.title_font_size = 72
+        self.subtitle_font_size = 24
+        self.hint_font_size = 16
 
     def initialize_dynamic_settings(self) -> None:
         self.ship_speed = 5
