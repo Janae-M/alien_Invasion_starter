@@ -56,7 +56,7 @@ class HUD:
         self.hi_score_rect.midtop = (self.boundaries.centerx,self.padding)
 
     def update_level(self) -> None:
-        level_str = f'Level: {self.game_stats.score: ,.0f}'
+        level_str = f'Level: {self.game_stats.level}'
         self.level_image = self.font.render(level_str, True,
             self.settings.text_color, None)
         self.level_rect = self.level_image.get_rect()
