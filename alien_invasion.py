@@ -40,15 +40,7 @@ class AlienInvasion:
         self.running = True
         self.clock = pygame.time.Clock()
 
-        pygame.mixer.init()
-        self.laser_sound = pygame.mixer.Sound(self.settings.laser_sound)
-        self.laser_sound.set_volume(0.5)
-
-        self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
-        self.impact_sound.set_volume(1.0)
-
-        self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound)
-        self.explosion_sound.set_volume(0.2)
+        self.audio = AudioManager(self.settings)
 
         self.explosions = pygame.sprite.Group()
 
@@ -56,35 +48,32 @@ class AlienInvasion:
         self.alien_fleet = AlienFleet(self)
 
         self.play_button = Button(self, 'Play')
-        self.game_active = False
+        self.menu = MenuScreen(self)
+        self.state = MENU
 
     def run_game(self) -> None:
         """game loop"""
         while self.running:
             self._check_events()
-            if self.game_active:
+            if self.state == PLAYING:
                 self.ship.update()
                 self.alien_fleet.update_fleet()
-                self.explosions.update()
                 self._check_collisions()
+
+            self.explosions.update()
             self._update_screen()
             self.clock.tick(self.settings.FPS)
 
     def _check_collisions(self):
         # check collisions for ship
         if self.ship.check_collisions(self.alien_fleet.fleet):
-            self.impact_sound.play()
-            self.impact_sound.fadeout(500)
-            self._check_game_status()
-            # subtract one life if possible
+            self._lose_life()
+            if self.state != PLAYING:
+                return
 
-        # check collisions for aliens and bottom of screen
-        if self.alien_fleet.check_fleet_bottom():
-            self._check_game_status()
-        # check collisions for projectiles and aliens
         collisions = self.alien_fleet.check_collisions(self.ship.arsenal.arsenal)
         if collisions:
-            self.explosion_sound.play()
+            self.audio.play_explosion()
             for alien in collisions:
                 self.explosions.add(Explosion(self, alien.rect.center))
             self.game_stats.update(collisions)
@@ -96,14 +85,24 @@ class AlienInvasion:
             self._reset_level()
             self.HUD.update_level()
 
-    def _check_game_status(self):
-
+    def _lose_life(self) -> None:
+        self.audio.play_impact()
+        self.game_stats.ships_left -= 1
         if self.game_stats.ships_left > 0:
-            self.game_stats.ships_left -= 1
             self._reset_level()
             sleep(0.5)
         else:
-            self.game_active = False
+            self._game_over()
+
+    def _game_over(self) -> None:
+        self.state = GAME_OVER
+        self.ship.moving_left = False
+        self.ship.moving_right = False
+        self.game_stats.save_scores()
+        self.HUD.update_scores()
+        self.play_button.set_msg('Play Again')
+        pygame.mouse.set_visible(True)
+        self.audio.play_endgame()
         
     def _reset_level(self):
         self.ship.arsenal.arsenal.empty()
@@ -114,12 +113,15 @@ class AlienInvasion:
         self.settings.initialize_dynamic_settings()
         self.game_stats.reset_stats()
         self.explosions.empty()
-        self.HUD.update_scores()
-        self._reset_level()
-        self.HUD.update_level()
+        self.ship.moving_left = False
+        self.ship.moving_right = False
         self.ship._center_ship()
-        self.game_active = True
+        self._reset_level()
+        self.HUD.update_scores()
+        self.HUD.update_level()
+        self.state = PLAYING
         pygame.mouse.set_visible(False)
+        self.audio.play_bgm()
 
     def _update_screen(self) -> None:
         self.screen.blit(self.bg, (0,0))
@@ -128,9 +130,8 @@ class AlienInvasion:
         self.alien_fleet.draw()
         self.HUD.draw()
 
-        if not self.game_active:
-            self.play_button.draw()
-            pygame.mouse.set_visible(True)
+        if self.state != PLAYING:
+            self.menu.draw(game_over=self.state == GAME_OVER)
 
         pygame.display.flip()
 
@@ -138,11 +139,8 @@ class AlienInvasion:
         """closing the game"""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                self.running = False
-                self.game_stats.save_scores()
-                pygame.quit()
-                sys.exit()
-            elif event.type == pygame.KEYDOWN and self.game_active == True:
+                self._quit()
+            elif event.type == pygame.KEYDOWN:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
@@ -151,7 +149,8 @@ class AlienInvasion:
 
     def _check_button_clicked(self):
         mouse_pos = pygame.mouse.get_pos()
-        if not self.game_active and self.play_button.check_clicked(mouse_pos):
+        if self.state != PLAYING and self.play_button.check_clicked(mouse_pos):
+            self.audio.play_click()
             self.restart_game()
 
     def _check_keyup_events(self, event) -> None:
@@ -162,19 +161,26 @@ class AlienInvasion:
 
     def _check_keydown_events(self, event) -> None:
         if event.key == pygame.K_d:
-            self.ship.moving_right = True
+            self._quit()
+
+        if self.state != PLAYING:
+            return
+        
+        if event.key == pygame.K_d:
+            self.ship.moving_right =True
+
         elif event.key == pygame.K_a:
             self.ship.moving_left = True
+
         elif event.key == pygame.K_SPACE:
             if self.ship.fire():
-                self.laser_sound.play()
-                self.laser_sound.fadeout(900)
-                
-        elif event.key == pygame.K_q:
-            self.running = False
-            self.game_stats.save_scores()
-            pygame.quit()
-            sys.exit()
+                self.audio.play_laser()
+
+    def _quit(self) -> None:
+        self.running = False
+        self.game_stats.save_scores()
+        pygame.quit()
+        sys.exit()
 
 if __name__ == '__main__':
     ai = AlienInvasion()
