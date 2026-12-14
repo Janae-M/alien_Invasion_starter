@@ -39,10 +39,10 @@ class AlienInvasion:
         self.laser_sound.set_volume(0.7)
 
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
-        self.impact_sound.set_volume(0.7)
+        self.impact_sound.set_volume(0.8)
 
         self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound)
-        self.explosion_sound.set_volume(0.6)
+        self.explosion_sound.set_volume(0.4)
 
         self.explosions = pygame.sprite.Group()
 
