@@ -17,7 +17,7 @@ class GameStats():
 
     def init_saved_scores(self) -> None:
         self.path = self.settings.scores_file
-        self.hi_scores = 0
+        self.hi_score = 0
         if self.path.exists():
             try:
                 scores = json.loads(self.path.read_text())

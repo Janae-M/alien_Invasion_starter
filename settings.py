@@ -45,7 +45,7 @@ class Settings:
 
     def initialize_dynamic_settings(self) -> None:
         self.ship_speed = 5
-        self.starting_ship_count = 3
+        self.starting_ship_count = 2
 
         self.bullet_w = 80
         self.bullet_h = 80

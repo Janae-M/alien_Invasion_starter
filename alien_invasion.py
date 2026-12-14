@@ -59,6 +59,7 @@ class AlienInvasion:
             if self.game_active:
                 self.ship.update()
                 self.alien_fleet.update_fleet()
+                self.explosions.update()
                 self._check_collisions()
             self._update_screen()
             self.clock.tick(self.settings.FPS)
@@ -144,7 +145,7 @@ class AlienInvasion:
 
     def _check_button_clicked(self):
         mouse_pos = pygame.mouse.get_pos()
-        if self.play_button.check_clicked(mouse_pos):
+        if not self.game_active and self.play_button.check_clicked(mouse_pos):
             self.restart_game()
 
     def _check_keyup_events(self, event) -> None:

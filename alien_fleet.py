@@ -52,7 +52,7 @@ class AlienFleet:
     def _wedge_cells(self) -> tuple:
         rows = self._max_rows()
         cols = 2 * rows - 1
-        cells = [(col, row) for row in range(rows) for col in range(rows, cols - row)]
+        cells = [(col, row) for row in range(rows) for col in range(row, cols - row)]
         return cells, cols
 
     def _cross_cells(self) -> tuple:

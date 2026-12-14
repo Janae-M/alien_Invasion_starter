@@ -9,6 +9,8 @@ if TYPE_CHECKING:
 
 class Explosion(Sprite):
     """custom fireball animation where an alien was destroyed."""
+    
+    _frame_cache: dict = {}
 
     def __init__(self,game: 'AlienInvasion', center: tuple) -> None:
         super().__init__()
