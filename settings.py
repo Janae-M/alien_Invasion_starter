@@ -29,6 +29,7 @@ class Settings:
         self.fleet_pitch_y = int(self.alien_h * 1.5)
         self.fleet_top_margin = 90
 
+        self.explosion_sound = Path.cwd() / 'Assets' / 'sound' / 'loud_explosion.mp3'
         self.explosion_size = 90
         self.explosion_frames= 12
         self.explosion_frame_delay = 2

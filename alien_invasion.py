@@ -41,6 +41,9 @@ class AlienInvasion:
         self.impact_sound = pygame.mixer.Sound(self.settings.impact_sound)
         self.impact_sound.set_volume(0.7)
 
+        self.explosion_sound = pygame.mixer.Sound(self.settings.explosion_sound)
+        self.explosion_sound.set_volume(0.6)
+
         self.explosions = pygame.sprite.Group()
 
         self.ship = Ship(self, Arsenal(self))
@@ -63,6 +66,8 @@ class AlienInvasion:
     def _check_collisions(self):
         # check collisions for ship
         if self.ship.check_collisions(self.alien_fleet.fleet):
+            self.impact_sound.play()
+            self.impact_sound.fadeout(500)
             self._check_game_status()
             # subtract one life if possible
 
@@ -72,8 +77,7 @@ class AlienInvasion:
         # check collisions for projectiles and aliens
         collisions = self.alien_fleet.check_collisions(self.ship.arsenal.arsenal)
         if collisions:
-            self.impact_sound.play()
-            self.impact_sound.fadeout(500)
+            self.explosion_sound.play()
             for alien in collisions:
                 self.explosions.add(Explosion(self, alien.rect.center))
             self.game_stats.update(collisions)
