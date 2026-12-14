@@ -9,7 +9,13 @@ from alien_fleet import AlienFleet
 from time import sleep
 from button import Button
 from hud import HUD
+from menu import MenuScreen
 from explosion import Explosion
+from audio import AudioManager
+
+MENU = 'menu'
+PLAYING = 'playing'
+GAME_OVER = 'game_over'
 
 class AlienInvasion:
     """game assets and behavior"""

@@ -26,7 +26,6 @@ class GameStats():
                 print(f'Could not read saved scores: {e}')
         else:
             self.save_scores()
-            # save the file
 
     def save_scores(self) -> None:
         scores = {
@@ -45,31 +44,21 @@ class GameStats():
         self.level = 1
 
     def update(self, collisions) -> None:
-        # update score
         self._update_score(collisions)
-        # update max_score
         self._update_max_score()
-        # update hi_score
         self._update_hi_score()
 
     def _update_max_score(self) -> None:
         if self.score > self.max_score:
             self.max_score = self.score
-        # print(f'Max: {self.max_score}')
 
     def _update_hi_score(self) -> None:
         if self.score > self.hi_score:
             self.hi_score = self.score
-        # print(f'Hi: {self.hi_score}')
 
     def _update_score(self, collisions) -> None:
         for alien in collisions.values():
             self.score += self.settings.alien_points
-        # print(f'Basic: {self.score}')
 
     def update_level(self) -> None:
         self.level += 1
-        print(self.level)
-
-    
-        
