@@ -62,8 +62,9 @@ class AlienFleet:
 
     def _create_alien(self, current_x: int, current_y: int) -> None:
         new_alien = Alien(self, current_x, current_y)
-
         self.fleet.add(new_alien)
+
+    # movement and collision
 
     def _check_fleet_edges(self) -> None:
         alien: Alien

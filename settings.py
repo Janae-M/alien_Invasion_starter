@@ -23,7 +23,16 @@ class Settings:
         self.alien_w = 40
         self.alien_h = 40
         self.fleet_direction = 1
-        
+        self.fleet_pattern = ['wedge', 'cross']
+        self.fleet_rows = 6
+        self.fleet_pitch_x = int(self.alien_w * 1.5)
+        self.fleet_pitch_y = int(self.alien_h * 1.5)
+        self.fleet_top_margin = 90
+
+        self.explosion_size = 90
+        self.explosion_frames= 12
+        self.explosion_frame_delay = 2
+
         self.button_w = 200
         self.button_h = 50
         self.button_color = (0, 135, 50)
