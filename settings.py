@@ -43,6 +43,9 @@ class Settings:
         self.endgame_volume = 0.5
         self.music_fade_ms = 500
 
+        self.font_stack_display = ['Trebuchet MS', 'Verdana', 'Arial', 'Helvetica', 'DejaVu Sans', 'Liberation Sans']
+        self.font_stack_mono = ['Courier New', 'Lucida Console', 'Consolas', 'DejaVu Sans Mono', 'Liberation Mono']
+
         self.button_w = 200
         self.button_h = 50
         self.button_color = (0, 135, 50)
