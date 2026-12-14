@@ -49,3 +49,25 @@ class AudioManager:
     def play_click(self) -> None:
         if self.click:
             self.click.play()
+
+    def play_bgm(self) -> None:
+        self._play_music('bgm', self.settings.bgm_file, self.settings.bgm_volume)
+
+    def play_endgame(self) -> None:
+        self._play_music('endgame', self.settings.engame_file, self.settings.endgame_volume)
+
+    def _play_music(self, key: str, path, volume: float) -> None:
+        if not self.enabled or self._current_music == key:
+            return
+        try:
+            pygame.mixer.music.load(str(path))
+            pygame.mixer.music.set_volume(volume)
+            pygame.mixer.music.play(loops=-1, fade_ms=self.settings.music_fade_ms)
+            self._current_music = key
+        except (pygame.error, FileNotFoundError) as e:
+            print(f'Could not play muysic {path}: {e}')
+
+    def stop_music(self) -> None:
+        if self.enabled:
+            pygame.mixer.music.stop()
+        self._current_music = None
