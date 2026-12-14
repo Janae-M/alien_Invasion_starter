@@ -27,12 +27,21 @@ class Settings:
         self.fleet_rows = 6
         self.fleet_pitch_x = int(self.alien_w * 1.5)
         self.fleet_pitch_y = int(self.alien_h * 1.5)
-        self.fleet_top_margin = 90
+        self.fleet_top_margin = 120
 
         self.explosion_sound = Path.cwd() / 'Assets' / 'sound' / 'loud_explosion.mp3'
         self.explosion_size = 90
         self.explosion_frames= 12
         self.explosion_frame_delay = 2
+
+        sound_dir = Path.cwd() / 'Assets' / 'sound'
+        self.click_sound = sound_dir / 'button_click.mp3'
+        self.bgm_file = sound_dir / 'BGM.mp3'
+        self.endgame_file = sound_dir / 'endgame_music.mp3'
+        self.click_volume = 0.7
+        self.bgm_volume = 0.35
+        self.endgame_volume = 0.5
+        self.music_fade_ms = 500
 
         self.button_w = 200
         self.button_h = 50
