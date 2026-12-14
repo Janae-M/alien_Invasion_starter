@@ -23,7 +23,7 @@ class Settings:
         self.alien_w = 40
         self.alien_h = 40
         self.fleet_direction = 1
-        self.fleet_pattern = ['wedge', 'cross']
+        self.fleet_patterns = ['wedge', 'cross']
         self.fleet_rows = 6
         self.fleet_pitch_x = int(self.alien_w * 1.5)
         self.fleet_pitch_y = int(self.alien_h * 1.5)

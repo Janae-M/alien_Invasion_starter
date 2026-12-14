@@ -21,55 +21,55 @@ class AlienFleet:
         self._load_images()
         self.create_fleet()
 
-    #     self.create_fleet()
+    def _load_images(self) -> None:
+        image = pygame.image.load(self.settings.alien_file).convert_alpha()
+        self.image_right = pygame.transform.scale(image, 
+            (self.settings.alien_w, self.settings.alien_h))
+        self.image_left = pygame.transform.flip(self.image_right, True, False)
 
-    # def create_fleet(self):
-    #     alien_w = self.settings.alien_w
-    #     alien_h = self.settings.alien_h
-    #     screen_w = self.settings.screen_w
-    #     screen_h = self.settings.screen_h
+    def current_pattern(self) -> str:
+        patterns = self.settings.fleet_patterns
+        return patterns[(self.game.game_stats.level - 1) % len(patterns)]
 
-    #     fleet_w, fleet_h = self.calculate_fleet_size(alien_w, screen_w, alien_h, screen_h)
-    #     x_offset, y_offset = self.calculate_offsets(alien_w, alien_h, screen_w, fleet_w, fleet_h)
-        
-    #     self._create_rectangle_fleet(alien_w, alien_h, fleet_w, fleet_h, x_offset, y_offset)
+    def create_fleet(self) -> None:
+        self.fleet_direction = self.settings.fleet_direction
 
-    # def _create_rectangle_fleet(self, alien_w, alien_h, fleet_w, fleet_h, x_offset, y_offset):
-    #     for row in range(fleet_h):
-    #         for col in range(fleet_w):
-    #             current_x = alien_w * col + x_offset
-    #             current_y = alien_h * row + y_offset
-    #             if col % 2 == 0 or row % 2 == 0:
-    #                 continue
-    #             self._create_alien(current_x, current_y)
+        cells, cols = self._pattern_builders[self.current_pattern()]()
 
-    # def calculate_offsets(self, alien_w, alien_h, screen_w, fleet_w, fleet_h):
-    #     half_screen = self.settings.screen_h//2
-    #     fleet_horizontal_space = fleet_w * alien_w
-    #     fleet_vertical_space = fleet_h * alien_h
-    #     x_offset = int((screen_w-fleet_horizontal_space)//2)
-    #     y_offset = int((half_screen-fleet_vertical_space)//2)
-    #     return x_offset,y_offset
+        pitch_x = self.settings.fleet_pitch_x
+        pitch_y = self.settings.fleet_pitch_y
+        fleet_px_w = (cols - 1) * pitch_x + self.settings.alien_w
+        x_offset = (self.settings.screen_w - fleet_px_w) // 2
+        y_offset = self.settings.fleet_top_margin
 
-    # def calculate_fleet_size(self, alien_w, screen_w, alien_h, screen_h) -> tuple:
-    #     fleet_w = (screen_w//alien_w)
-    #     fleet_h = ((screen_h /2)//alien_h)
+        for col, row in cells:
+            self._create_alien(x_offset + col * pitch_x, y_offset + row * pitch_y)
 
-    #     if fleet_w % 2 == 0:
-    #         fleet_w -= 1
-    #     else:
-    #         fleet_w -= 2
+    def _max_rows(self) -> int:
+        max_by_width = (self.settings.screen_w // self.settings.fleet_pitch_x + 1) // 2
+        return max(1, min(self.settings.fleet_rows, max_by_width))
 
-    #     if fleet_h % 2 == 0:
-    #         fleet_h -= 1
-    #     else:
-    #         fleet_h -= 2
+    def _wedge_cells(self) -> tuple:
+        rows = self._max_rows()
+        cols = 2 * rows - 1
+        cells = [(col, row) for row in range(rows) for col in range(rows, cols - row)]
+        return cells, cols
 
-    #     return int(fleet_w), int(fleet_h)
+    def _cross_cells(self) -> tuple:
+        rows = self._max_rows()
+        cols = 2 * rows - 1
+        mid_col = cols // 2
+        if rows % 2:
+            bar_rows = {rows // 2}
+        else:
+            bar_rows = {rows // 2 - 1, rows // 2}
+        cells = [(col, row) for row in range(rows) for col in range(cols)
+                 if abs(col - mid_col) <= 1 or row in bar_rows]
+        return cells, cols
 
-    # def _create_alien(self, current_x: int, current_y: int) -> None:
-    #     new_alien = Alien(self, current_x, current_y)
-    #     self.fleet.add(new_alien)
+    def _create_alien(self, current_x: int, current_y: int) -> None:
+        new_alien = Alien(self, current_x, current_y)
+        self.fleet.add(new_alien)
 
     # movement and collision
 
