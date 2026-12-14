@@ -31,3 +31,21 @@ class AudioManager:
         except (pygame.error, FileNotFoundError) as e:
             print(f'Could not load sound {path}: {e}')
             return None
+
+    def play_laser(self) -> None:
+        if self.laser:
+            self.laser.play()
+            self.laser.fadeout(900)
+
+    def play_impact(self) -> None:
+        if self.impact:
+            self.impact.play()
+            self.impact.fadeout(500)
+
+    def play_explosion(self) -> None:
+        if self.explosion:
+            self.explosion.play()
+
+    def play_click(self) -> None:
+        if self.click:
+            self.click.play()
